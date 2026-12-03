@@ -34,27 +34,20 @@ TEST_CASE("PWM value without a fixed value follows the object", "[PWMPin]")
 }
 
 // ETS: "Festen PWM-Wert bei Sperre setzen" writes 0x80 (PortFixedPwmValueOnLock) and the value into FixedValueOnOn.
-// Characterised as is: the object value while the lock object is 1, the fixed value while it is 0.
-TEST_CASE("PWM value with a fixed value on lock (as is)", "[PWMPin]")
+// Locked with 1, as "Sperren bei AN" of the switching outputs: the fixed value while the lock object is 1, the object
+// value while it is 0 (until this fix the other way round).
+TEST_CASE("PWM value with a fixed value on lock", "[PWMPin]")
 {
     const auto c = config(PortFixedPwmValueOnLock, 77);
-    REQUIRE(PWMPin::targetValue(c, 200, true, 42) == 200);
-    REQUIRE(PWMPin::targetValue(c, 200, false, 42) == 77);
-    REQUIRE(PWMPin::targetValue(c, 0, false, 42) == 77);
-}
-
-// Not reachable from ETS (FixedValueOnOff has no parameter), kept as is.
-TEST_CASE("PWM value with a fixed value always", "[PWMPin]")
-{
-    const auto c = config(PortFixedPwmValueAlways, 77, 11);
-    REQUIRE(PWMPin::targetValue(c, 1, false, 42) == 11);
-    REQUIRE(PWMPin::targetValue(c, 200, true, 42) == 11);
-    REQUIRE(PWMPin::targetValue(c, 0, false, 42) == 77);
+    REQUIRE(PWMPin::targetValue(c, 200, false, 42) == 200);
+    REQUIRE(PWMPin::targetValue(c, 0, false, 42) == 0);
+    REQUIRE(PWMPin::targetValue(c, 200, true, 42) == 77);
+    REQUIRE(PWMPin::targetValue(c, 0, true, 42) == 77);
 }
 
 TEST_CASE("PWM value with an unknown fixed value switch stays", "[PWMPin]")
 {
-    for (const uint8_t s : {1, 127, 130, 255})
+    for (const uint8_t s : {1, 127, 129, 130, 255}) // 129 was "fixed value always", not reachable from ETS
     {
         REQUIRE(PWMPin::targetValue(config(s), 200, false, 42) == 42);
     }

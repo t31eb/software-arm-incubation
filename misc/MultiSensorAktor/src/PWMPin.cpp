@@ -40,9 +40,7 @@ uint8_t PWMPin::targetValue(const PWMPinConfig& config, const uint8_t objectValu
 	case PortFixedPwmValueNever:
 		return objectValue;
 	case PortFixedPwmValueOnLock:
-		return lock ? objectValue : config.FixedValueOnOn;
-	case PortFixedPwmValueAlways:
-		return objectValue ? config.FixedValueOnOff : config.FixedValueOnOn;
+		return lock ? config.FixedValueOnOn : objectValue; // the lock is set with 1, as "Sperren bei AN" of the outputs
 	}
 	return current;
 }

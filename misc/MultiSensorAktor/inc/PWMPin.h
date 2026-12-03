@@ -27,9 +27,9 @@ public:
 	/**
 	 * The PWM value to output after the value or the lock object changed.
 	 *
-	 * @param config      configuration of the channel (FixedValueSwitch, FixedValueOnOn, FixedValueOnOff)
+	 * @param config      configuration of the channel (FixedValueSwitch, FixedValueOnOn)
 	 * @param objectValue value of the com object "output" (0-255)
-	 * @param lock        value of the com object "lock"
+	 * @param lock        value of the com object "lock", locked with 1
 	 * @param current     the value output so far, kept for an unknown FixedValueSwitch
 	 * @return the new PWM value (0-255)
 	 */
